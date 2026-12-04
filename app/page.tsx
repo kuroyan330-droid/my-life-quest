@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, PointerEvent, ReactNode } from "react";
+import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/app/lib/supabase";
 
@@ -318,6 +319,60 @@ function Badge({ children, className }: { children: ReactNode; className: string
     <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${className}`}>
       {children}
     </span>
+  );
+}
+
+// 開業準備ツールへのリンク一覧（追加するときはここに1行足すだけ）
+const TOOLS: { href: string; label: string; hint: string; highlight?: boolean }[] = [
+  { href: "/simulator", label: "収支シミュレーター", hint: "損益分岐点を計算" },
+  { href: "/roadmap", label: "開業ロードマップ", hint: "時期・進捗・資金を管理" },
+  { href: "/emr-compare", label: "電子カルテ比較", hint: "電子カルテ・予約システムの年間ランニングコストを計算" },
+  { href: "/budget", label: "予算トラッカー", hint: "内装・医療機器・備品の初期投資を管理" },
+  { href: "/shift", label: "シフト＆人件費率", hint: "配置バランスと人件費率20〜25%を確認" },
+  { href: "/documents", label: "文書ドラフト", hint: "紹介状・診断書などの下書きを作成" },
+  { href: "/interview", label: "採用面接評価シート", hint: "院長・事務長の評価を比較・ランキング" },
+  { href: "/inventory", label: "物販 在庫・賞味期限・粗利", hint: "サプリ・物販の在庫と期限、粗利を管理" },
+  {
+    href: "/guide",
+    label: "統合医療・自費メニュー診断ガイド",
+    hint: "患者さんへの説明・メニュー構成のすり合わせ",
+    highlight: true,
+  },
+];
+
+// 見出しをタップして開閉する（標準の details を使うので状態管理は不要）
+function ToolLinks({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  return (
+    <Card className="!p-0">
+      <details open={defaultOpen} className="group">
+        <summary className="flex cursor-pointer list-none items-center justify-between p-5 [&::-webkit-details-marker]:hidden">
+          <span className="text-sm font-black">
+            開業準備ツール
+            <span className="ml-2 text-xs font-bold text-slate-400">{TOOLS.length}</span>
+          </span>
+          <Icon
+            name="right"
+            className="h-5 w-5 text-slate-400 transition-transform group-open:rotate-90"
+          />
+        </summary>
+        <div className="grid grid-cols-3 gap-2 px-5 pb-5">
+          {TOOLS.map((tool) => (
+            <Link
+              key={tool.href}
+              href={tool.href}
+              title={tool.hint}
+              className={`flex min-h-14 items-center justify-center rounded-xl p-2 text-center text-xs font-black leading-snug transition-colors ${
+                tool.highlight
+                  ? "col-span-3 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200 active:bg-emerald-100"
+                  : "bg-slate-100 active:bg-slate-200"
+              }`}
+            >
+              {tool.label}
+            </Link>
+          ))}
+        </div>
+      </details>
+    </Card>
   );
 }
 
@@ -1860,6 +1915,8 @@ export default function Home() {
               </p>
             </Card>
 
+            <ToolLinks />
+
             <Card>
               <div className="flex justify-between text-sm font-black">
                 <span>LEVEL {level}</span>
@@ -2036,6 +2093,8 @@ export default function Home() {
               <Icon name="plus" className="h-5 w-5" />
               新しいクエストを作成
             </button>
+
+            <ToolLinks />
 
             <h2 className="pt-2 font-black">審査する（{reviewing.length}）</h2>
             {list(reviewing, "審査待ちのクエストはありません。", true)}
